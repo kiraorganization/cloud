@@ -373,7 +373,9 @@ function renderHome() {
   const days = workloadDays();
   const totalUp = sum(days, d => d.up), totalDown = sum(days, d => d.down);
   const touched = totalUp + totalDown;
-  const pct = used ? clamp(Math.round(touched / used * 100), 0, 100) : 0;
+  // نسبة من السعة الكلية (مش من الملفات) — معدّل الحركة آخر الفترة
+  const pct = quota ? clamp((touched / quota) * 100, 0, 100) : 0;
+  const pctTxt = pct >= 10 ? String(Math.round(pct)) : pct >= 1 ? pct.toFixed(1) : pct > 0 ? pct.toFixed(2) : '0';
   const upShare = touched ? Math.round(totalUp / touched * 100) : 0;
   const acts = S.activity.filter(a => a.spaceId === S.spaceId).slice(-6).reverse();
   const actHtml = acts.length ? acts.map(a => `<div class="wl-row">
@@ -396,10 +398,10 @@ function renderHome() {
       </div>
     </div>
     <div class="workload-top">
-      <span class="workload-pct">${pct}%</span>
+      <span class="workload-pct">${pctTxt}%</span>
       <span class="workload-chip">▲ ${bytes(totalUp)}</span>
       <span class="workload-chip down">▼ ${bytes(totalDown)}</span>
-      <span class="wl-stripes"><i style="width:${clamp(pct, 0, 100)}%"></i></span>
+      <span class="wl-stripes"><i style="width:${clamp(pct, 0, 100)}%;min-width:${touched > 0 ? '3px' : '0'}"></i></span>
     </div>
     <div class="wl-list">${actHtml}</div>`;
 
