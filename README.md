@@ -25,3 +25,5 @@ python3 -m http.server 8080
 - `app.css` — التنسيقات
 - `app.js` — المنطق كامل (IndexedDB، تشفير، ZIP، إحصاءات)
 - `manifest.webmanifest` + `icon.svg`
+
+الموقع: https://kiraorganization.github.io/cloud/
