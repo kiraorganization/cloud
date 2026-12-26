@@ -10,7 +10,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
-const BUILD = '2026-12-26c · shares = من المستخدَم';
+const BUILD = '2026-12-26d · shares = من المستخدَم';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sum = (arr, f) => arr.reduce((t, x) => t + (f ? f(x) : x), 0);
 
