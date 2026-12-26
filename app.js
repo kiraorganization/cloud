@@ -10,7 +10,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
-const BUILD = '2026-12-26b · shares = من المستخدَم';
+const BUILD = '2026-12-26c · shares = من المستخدَم';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sum = (arr, f) => arr.reduce((t, x) => t + (f ? f(x) : x), 0);
 
@@ -348,8 +348,7 @@ function renderHome() {
     : '#252530 0% 100%';
   const ringLabels = ['image', 'video', 'document', 'audio'].map(k => {
     const it = byKind.find(x => x.k === k);
-    const share = used ? `${Math.round((it.sz / used) * 100)}% من المستخدَم` : '0%';
-    return `<span class="ring-label" title="${Math.round((it.sz / (used || 1)) * 100)}% من المساحة المستخدَمة"><i style="background:${KIND[k].color}"></i>${KIND[k].label}<b style="font-weight:700;color:#fff">${share}</b></span>`;
+    return `<span class="ring-label" title="${Math.round((it.sz / (used || 1)) * 100)}% من المساحة المستخدَمة"><i style="background:${KIND[k].color}"></i>${KIND[k].label}<b style="font-weight:700;color:#fff">${used ? Math.round((it.sz / used) * 100) + '%' : '0%'}</b></span>`;
   }).join('');
   const largest = files.slice().sort((a, b) => b.size - a.size).slice(0, 3);
   const largestHtml = largest.length ? largest.map(f => `<div class="largest-row"><span class="nm">${esc(f.name)}</span><span class="sz">${bytes(f.size)}</span></div>`).join('')
@@ -363,6 +362,7 @@ function renderHome() {
       </div>
       ${ringLabels}
     </div>
+    <div class="storage-hint">نِسب الأنواع اللي في الدواير دي من المساحة المستخدَمة، مش من السعة الكلية</div>
     <div class="storage-foot">
       <div class="bar-track"><i style="width:${clamp(used / quota * 100, 0, 100)}%"></i></div>
       <div class="storage-meta"><span>المستخدم في «${esc(sp ? sp.name : '')}»</span><span>${Math.round(clamp(used / quota * 100, 0, 100))}%</span></div>

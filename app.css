@@ -391,3 +391,8 @@ select:focus{border-color:var(--acc)}
   .files-toolbar select{max-width:none;flex:1 1 120px}
   .ring-wrap{height:190px}
 }
+
+/* وضوح إن نِسب الأنواع من المستخدَم مش من السعة */
+.storage-hint{font-size:10.5px;color:var(--muted);margin-top:7px;text-align:center}
+.cat-bar{overflow:visible}
+.cat-bar i{border-radius:6px}
