@@ -10,6 +10,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+const BUILD = '2026-12-26 · workload = stored ÷ capacity';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sum = (arr, f) => arr.reduce((t, x) => t + (f ? f(x) : x), 0);
 
@@ -373,9 +374,9 @@ function renderHome() {
   const days = workloadDays();
   const totalUp = sum(days, d => d.up), totalDown = sum(days, d => d.down);
   const touched = totalUp + totalDown;
-  // نسبة من السعة الكلية (مش من الملفات) — معدّل الحركة آخر الفترة
-  const pct = quota ? clamp((touched / quota) * 100, 0, 100) : 0;
-  const pctTxt = pct >= 10 ? String(Math.round(pct)) : pct >= 1 ? pct.toFixed(1) : pct > 0 ? pct.toFixed(2) : '0';
+  // النسبة = المساحة المخزّنة ÷ السعة اللي التطبيق بيعلنها (مش من عدد الملفات ولا من حركة الرفع)
+  const pct = quota ? clamp((used / quota) * 100, 0, 100) : 0;
+  const pctTxt = !used ? '0' : pct >= 10 ? String(Math.round(pct)) : pct >= 1 ? pct.toFixed(1) : pct >= 0.01 ? pct.toFixed(2) : 'أقل من 0.01';
   const upShare = touched ? Math.round(totalUp / touched * 100) : 0;
   const acts = S.activity.filter(a => a.spaceId === S.spaceId).slice(-6).reverse();
   const actHtml = acts.length ? acts.map(a => `<div class="wl-row">
@@ -399,9 +400,10 @@ function renderHome() {
     </div>
     <div class="workload-top">
       <span class="workload-pct">${pctTxt}%</span>
+      <span class="workload-chip" title="المخزّن من السعة">${bytes(used)} من ${bytes(quota)}</span>
       <span class="workload-chip">▲ ${bytes(totalUp)}</span>
       <span class="workload-chip down">▼ ${bytes(totalDown)}</span>
-      <span class="wl-stripes"><i style="width:${clamp(pct, 0, 100)}%;min-width:${touched > 0 ? '3px' : '0'}"></i></span>
+      <span class="wl-stripes"><i style="width:${clamp(pct, 0, 100)}%;min-width:${used > 0 ? '3px' : '0'}"></i></span>
     </div>
     <div class="wl-list">${actHtml}</div>`;
 
@@ -590,6 +592,7 @@ function renderSettings() {
     <h3>التخزين على الجهاز</h3>
     <p class="desc">كل ملفاتك محفوظة في IndexedDB على المتصفح ده. مفيش سيرفر ولا مزامنة.</p>
     <div class="set-row"><div><div class="lbl">المستخدم في «${esc(sp.name)}»</div><div class="sub">${nf.format(inSpace().length)} ملف</div></div><div><b>${bytes(used)}</b> / ${bytes(sp.quota)}</div></div>
+    <div class="set-row"><div><div class="lbl">نسخة البناء</div><div class="sub">حِمل السحابة = المخزّن ÷ السعة</div></div><span class="badge">${esc(BUILD)}</span></div>
     <div class="set-row"><div><div class="lbl">المتاح فعليًا للمتصفح</div><div class="sub">${est ? bytes(est.usage) + ' مستخدم من ' + bytes(est.quota) : 'المتصفح مبيقولش'}</div></div><span class="badge ${persisted ? '' : 'off'}">${persisted ? 'تخزين مثبّت' : 'تخزين مؤقت'}</span></div>
     <div class="set-actions">
       <button class="btn" data-act="persist">تثبيت التخزين</button>
