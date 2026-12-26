@@ -10,7 +10,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
-const BUILD = '2026-12-26 · workload = stored ÷ capacity';
+const BUILD = '2026-12-26b · shares = من المستخدَم';
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const sum = (arr, f) => arr.reduce((t, x) => t + (f ? f(x) : x), 0);
 
@@ -334,7 +334,7 @@ function renderHome() {
       <div class="cat-name">${KIND[k].label}</div>
       <div class="cat-count">${nf.format(kf.length)} ملف</div>
       <div class="cat-size">${bytes(sz)}</div>
-      <div class="cat-bar"><i style="width:${pct}%"></i><span class="cat-pct">${Math.round(pct)}%</span></div>
+      <div class="cat-bar"><i style="width:${pct}%" title="${Math.round(pct)}% من المساحة المستخدَمة"></i><span class="cat-pct">${used ? Math.round(pct) + '% من المستخدَم' : '0%'}</span></div>
       <div class="cat-faces">${faces}${more}<button class="cat-plus" data-act="filter-kind" data-kind="${k}" title="عرض">＋</button></div>
     </div>`;
   }).join('');
@@ -348,7 +348,8 @@ function renderHome() {
     : '#252530 0% 100%';
   const ringLabels = ['image', 'video', 'document', 'audio'].map(k => {
     const it = byKind.find(x => x.k === k);
-    return `<span class="ring-label"><i style="background:${KIND[k].color}"></i>${KIND[k].label}<b style="font-weight:700;color:#fff">${Math.round((it.sz / (used || 1)) * 100)}%</b></span>`;
+    const share = used ? `${Math.round((it.sz / used) * 100)}% من المستخدَم` : '0%';
+    return `<span class="ring-label" title="${Math.round((it.sz / (used || 1)) * 100)}% من المساحة المستخدَمة"><i style="background:${KIND[k].color}"></i>${KIND[k].label}<b style="font-weight:700;color:#fff">${share}</b></span>`;
   }).join('');
   const largest = files.slice().sort((a, b) => b.size - a.size).slice(0, 3);
   const largestHtml = largest.length ? largest.map(f => `<div class="largest-row"><span class="nm">${esc(f.name)}</span><span class="sz">${bytes(f.size)}</span></div>`).join('')
